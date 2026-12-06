@@ -29,10 +29,9 @@
   <!-- Left inflows merging into center hub -->
   <path d="M 104 176 C 176 176, 176 232, 246 232" fill="none" stroke="url(#flow-pink)" stroke-width="44" stroke-linecap="butt" opacity="0.88" />
   <path d="M 104 336 C 176 336, 176 286, 246 286" fill="none" stroke="#94a3b8" stroke-width="28" stroke-linecap="butt" opacity="0.72" />
-
+  <path d="M 266 258 C 336 258, 336 258, 408 258" fill="none" stroke="#f28529" stroke-width="28" stroke-linecap="butt" opacity="0.92" />
   <!-- Right outflows branching from center hub -->
   <path d="M 266 218 C 336 218, 336 156, 408 156" fill="none" stroke="url(#flow-teal)" stroke-width="34" stroke-linecap="butt" opacity="0.92" />
-  <path d="M 266 258 C 336 258, 336 258, 408 258" fill="none" stroke="url(#flow-amber)" stroke-width="28" stroke-linecap="butt" opacity="0.92" />
   <path d="M 266 296 C 336 296, 336 356, 408 356" fill="none" stroke="url(#flow-green)" stroke-width="30" stroke-linecap="butt" opacity="0.92" />
 
   <!-- Left income bars -->
