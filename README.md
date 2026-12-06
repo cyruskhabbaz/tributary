@@ -2,6 +2,8 @@
 
 Visual-first desktop budgeting app built with Electron, React, TypeScript, and `d3-sankey`.
 
+![Tributary](resources/screenshot.png)
+
 ## Features
 
 - Interactive Sankey budget flow diagram with zoom, pan, and vertical node dragging
