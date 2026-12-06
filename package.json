@@ -9,7 +9,27 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "package:mac": "npm run build && electron-builder --mac --publish never"
+  },
+  "build": {
+    "appId": "com.tributary.app",
+    "productName": "Tributary",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "resources/**/*"
+    ],
+    "mac": {
+      "icon": "resources/icon.png",
+      "category": "public.app-category.finance",
+      "target": [
+        "dmg",
+        "dir"
+      ]
+    }
   },
   "dependencies": {
     "d3-sankey": "^0.12.3",
@@ -25,6 +45,7 @@
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^4.5.0",
     "electron": "^36.3.1",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^3.1.0",
     "tailwindcss": "^4.1.7",
     "typescript": "^5.8.3",
