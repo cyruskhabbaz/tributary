@@ -1,5 +1,6 @@
 {
-  "name": "sankey-budget",
+  "name": "tributary",
+  "productName": "Tributary",
   "version": "1.0.0",
   "description": "Interactive Sankey budget flow desktop app",
   "main": "./out/main/index.js",
