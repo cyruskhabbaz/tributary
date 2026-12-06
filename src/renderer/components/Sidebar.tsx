@@ -392,14 +392,6 @@ export function Sidebar({
             </section>
           )}
       </div>
-
-      <div
-        className={`border-t px-3.5 py-2 text-[11px] opacity-60 ${
-          isDark ? 'border-zinc-800' : 'border-zinc-200'
-        }`}
-      >
-        Tip: Click any node or flow on the chart to edit, or drag bars vertically.
-      </div>
     </aside>
   )
 }

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#142f43" />
+      <stop offset="100%" stop-color="#0b1d2b" />
+    </linearGradient>
+    <linearGradient id="flow-pink" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e284c6" />
+      <stop offset="100%" stop-color="#c05ba4" />
+    </linearGradient>
+    <linearGradient id="flow-teal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#52b6c7" />
+    </linearGradient>
+    <linearGradient id="flow-amber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fb923c" />
+      <stop offset="100%" stop-color="#f28529" />
+    </linearGradient>
+    <linearGradient id="flow-green" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4ade80" />
+      <stop offset="100%" stop-color="#389826" />
+    </linearGradient>
+  </defs>
+
+  <!-- macOS squircle-like rounded background -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bg)" />
+  <rect x="26" y="26" width="460" height="460" rx="106" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4" />
+
+  <!-- Left inflows merging into center hub -->
+  <path d="M 104 176 C 176 176, 176 232, 246 232" fill="none" stroke="url(#flow-pink)" stroke-width="44" stroke-linecap="butt" opacity="0.88" />
+  <path d="M 104 336 C 176 336, 176 286, 246 286" fill="none" stroke="#94a3b8" stroke-width="28" stroke-linecap="butt" opacity="0.72" />
+
+  <!-- Right outflows branching from center hub -->
+  <path d="M 266 218 C 336 218, 336 156, 408 156" fill="none" stroke="url(#flow-teal)" stroke-width="34" stroke-linecap="butt" opacity="0.92" />
+  <path d="M 266 258 C 336 258, 336 258, 408 258" fill="none" stroke="url(#flow-amber)" stroke-width="28" stroke-linecap="butt" opacity="0.92" />
+  <path d="M 266 296 C 336 296, 336 356, 408 356" fill="none" stroke="url(#flow-green)" stroke-width="30" stroke-linecap="butt" opacity="0.92" />
+
+  <!-- Left income bars -->
+  <rect x="86" y="142" width="22" height="68" rx="6" fill="#e284c6" />
+  <rect x="86" y="310" width="22" height="52" rx="6" fill="#94a3b8" />
+
+  <!-- Center hub bar -->
+  <rect x="242" y="190" width="28" height="132" rx="8" fill="#f8fafc" />
+
+  <!-- Right category bars -->
+  <rect x="404" y="130" width="22" height="52" rx="6" fill="#52b6c7" />
+  <rect x="404" y="234" width="22" height="48" rx="6" fill="#f28529" />
+  <rect x="404" y="330" width="22" height="52" rx="6" fill="#4ade80" />
+</svg>

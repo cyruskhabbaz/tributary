@@ -1,9 +1,11 @@
-import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeImage } from 'electron'
 import { readFile, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { IPC_CHANNELS, type ExportResult, type ImportJsonResult } from '../shared/ipc'
 import { isValidBudgetDocument, isValidBudgetStore, type BudgetDocument } from '../shared/types'
 import { loadBudgetStore, saveBudgetStore } from './storage'
+
+const ICON_PATH = join(__dirname, '../../resources/icon.png')
 
 function createMainWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -12,6 +14,7 @@ function createMainWindow(): BrowserWindow {
     minWidth: 960,
     minHeight: 640,
     show: false,
+    icon: ICON_PATH,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: process.platform === 'darwin' ? { x: 14, y: 14 } : undefined,
     webPreferences: {
@@ -127,10 +130,17 @@ function registerIpcHandlers(): void {
   })
 }
 
+app.setName('Tributary')
+
 app.whenReady().then(() => {
+  if (process.platform === 'darwin' && app.dock) {
+    const icon = nativeImage.createFromPath(ICON_PATH)
+    if (!icon.isEmpty()) {
+      app.dock.setIcon(icon)
+    }
+  }
   registerIpcHandlers()
   createMainWindow()
-
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createMainWindow()

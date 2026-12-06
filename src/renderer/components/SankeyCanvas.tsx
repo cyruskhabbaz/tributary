@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, Minus, Plus } from 'lucide-react'
 import type { BudgetDocument, BudgetFlow, BudgetNode } from '../../shared/types'
 import { buildSankeyLayout, type LayoutLink, type LayoutNode } from '../lib/budgetGraph'
 import { formatCurrency, formatPercent } from '../lib/format'
@@ -32,6 +32,18 @@ interface DragState {
   moved: boolean
 }
 
+interface PanDragState {
+  startClientX: number
+  startClientY: number
+  initialPanX: number
+  initialPanY: number
+  moved: boolean
+}
+
+const DEFAULT_ZOOM = 0.82
+const MIN_ZOOM = 0.35
+const MAX_ZOOM = 2.5
+
 export function SankeyCanvas({
   doc,
   svgRef,
@@ -48,8 +60,10 @@ export function SankeyCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [size, setSize] = useState({ width: 960, height: 640 })
   const [selection, setSelection] = useState<SelectionTarget>(null)
+  const [zoom, setZoom] = useState(DEFAULT_ZOOM)
+  const [pan, setPan] = useState({ x: 0, y: 0 })
   const dragRef = useRef<DragState | null>(null)
-
+  const panDragRef = useRef<PanDragState | null>(null)
   const isDark = doc.settings.theme === 'dark'
 
   useEffect(() => {
@@ -99,7 +113,7 @@ export function SankeyCanvas({
       setSelection(null)
     }
     if (drag.moved) {
-      onUpdateNode(drag.nodeId, { yOffset: Math.round(drag.initialOffset + dy) })
+      onUpdateNode(drag.nodeId, { yOffset: Math.round(drag.initialOffset + dy / zoom) })
     }
   }
 
@@ -119,6 +133,52 @@ export function SankeyCanvas({
     if (!rect) return
     const pos = clampPopoverPos(e.clientX - rect.left + 12, e.clientY - rect.top - 20)
     setSelection({ type: 'flow', id: link.id, x: pos.x, y: pos.y })
+  }
+
+  const adjustZoom = (nextZoom: number) => {
+    const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(nextZoom.toFixed(2))))
+    setZoom(clamped)
+  }
+
+  const resetView = () => {
+    setZoom(DEFAULT_ZOOM)
+    setPan({ x: 0, y: 0 })
+  }
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    const factor = e.ctrlKey ? 0.01 : 0.0015
+    const delta = -e.deltaY * factor
+    setZoom((prev) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, prev * (1 + delta))))
+  }
+
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return
+    panDragRef.current = {
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      initialPanX: pan.x,
+      initialPanY: pan.y,
+      moved: false
+    }
+  }
+
+  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = panDragRef.current
+    if (!p) return
+    const dx = e.clientX - p.startClientX
+    const dy = e.clientY - p.startClientY
+    if (!p.moved && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) {
+      p.moved = true
+      setSelection(null)
+    }
+    if (p.moved) {
+      setPan({ x: p.initialPanX + dx, y: p.initialPanY + dy })
+    }
+  }
+
+  const handleCanvasPointerUp = () => {
+    panDragRef.current = null
   }
 
   const activeHighlightNode =
@@ -147,9 +207,14 @@ export function SankeyCanvas({
   return (
     <div
       ref={containerRef}
-      className={`relative h-full w-full flex-1 select-none overflow-hidden ${
+      className={`relative h-full w-full flex-1 cursor-grab select-none overflow-hidden active:cursor-grabbing ${
         isDark ? 'bg-zinc-950' : 'bg-white'
       }`}
+      onWheel={handleWheel}
+      onPointerDown={handleCanvasPointerDown}
+      onPointerMove={handleCanvasPointerMove}
+      onPointerUp={handleCanvasPointerUp}
+      onPointerLeave={handleCanvasPointerUp}
       onClick={() => setSelection(null)}
     >
       {layout.resolved.summary.totalDeficit > 0 && (
@@ -174,6 +239,9 @@ export function SankeyCanvas({
               '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif'
           }}
         >
+          <g
+            transform={`translate(${size.width / 2 + pan.x}, ${size.height / 2 + pan.y}) scale(${zoom}) translate(${-size.width / 2}, ${-size.height / 2})`}
+          >
           {/* Links */}
           <g fill="none">
             {layout.links.map((link) => {
@@ -357,8 +425,51 @@ export function SankeyCanvas({
               )
             })}
           </g>
+          </g>
         </svg>
       )}
+
+      {/* Floating zoom controls */}
+      <div
+        className={`absolute bottom-4 right-4 z-20 flex items-center gap-0.5 rounded-xl border p-1 shadow-sm backdrop-blur-sm ${
+          isDark
+            ? 'border-zinc-700/80 bg-zinc-900/90 text-zinc-200'
+            : 'border-zinc-200 bg-white/90 text-zinc-700'
+        }`}
+        onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={() => adjustZoom(zoom - 0.15)}
+          title="Zoom out"
+          className={`rounded-lg p-1.5 transition-colors ${
+            isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+          }`}
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={resetView}
+          title="Reset zoom & pan"
+          className={`min-w-12 rounded-lg px-2 py-1 text-center text-xs font-medium tabular-nums transition-colors ${
+            isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+          }`}
+        >
+          {Math.round(zoom * 100)}%
+        </button>
+        <button
+          type="button"
+          onClick={() => adjustZoom(zoom + 0.15)}
+          title="Zoom in"
+          className={`rounded-lg p-1.5 transition-colors ${
+            isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+          }`}
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </button>
+      </div>
 
       {selectedNode && selection?.type === 'node' && (
         <NodePopover
